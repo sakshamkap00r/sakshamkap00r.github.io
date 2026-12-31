@@ -1130,11 +1130,10 @@
       <section id="contact" class="section" aria-labelledby="connect-heading">
         <h2 id="connect-heading" class="section-heading">Connect</h2>
         <p class="connect-copy">
-          Open to remote AI and cloud security roles, or collaborating on developer security tooling. Send a note below or find me on <a href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer">GitHub</a>.
+          Open to remote AI and cloud security roles, or collaborating on developer security tooling. Send a note below, email <a href="mailto:kapoorsaksham6@gmail.com">kapoorsaksham6@gmail.com</a>, or find me on <a href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer">GitHub</a>.
         </p>
 
-        <!-- Paste your Formspree or Web3Forms endpoint URL into data-endpoint (and action) to enable email delivery -->
-        <form id="contactForm" class="connect-form" method="POST" action="" data-endpoint="" aria-labelledby="connect-heading" novalidate>
+        <form id="contactForm" class="connect-form" method="POST" action="mailto:kapoorsaksham6@gmail.com" enctype="text/plain" aria-labelledby="connect-heading" novalidate>
           <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="field-row">
             <div class="field">
@@ -1463,10 +1462,10 @@
 
     loadContributions();
 
-    // --- Connect form ---
+    // --- Connect form (mailto:) ---
     const contactForm = document.getElementById('contactForm');
-    const contactSubmit = document.getElementById('contactSubmit');
     const formStatus = document.getElementById('formStatus');
+    const contactEmail = 'kapoorsaksham6@gmail.com';
     const contactFields = Array.from(contactForm.querySelectorAll('input:not([name="_gotcha"]), textarea'));
 
     function setFormStatus(message, state = '') {
@@ -1483,17 +1482,14 @@
       });
     });
 
-    contactForm.addEventListener('submit', async (event) => {
+    contactForm.addEventListener('submit', (event) => {
       event.preventDefault();
       if (contactForm.elements._gotcha.value) return;
 
-      const firstInvalid = contactFields.find((field) => !field.checkValidity());
-      if (firstInvalid) {
-        contactFields.forEach((field) => {
-          if (!field.checkValidity()) {
-            field.setAttribute('aria-invalid', 'true');
-          }
-        });
+      const invalidFields = contactFields.filter((field) => !field.value.trim() || !field.checkValidity());
+      if (invalidFields.length > 0) {
+        invalidFields.forEach((field) => field.setAttribute('aria-invalid', 'true'));
+        const firstInvalid = invalidFields[0];
         const message =
           firstInvalid.type === 'email'
             ? 'Please enter a valid email address.'
@@ -1503,28 +1499,22 @@
         return;
       }
 
-      const endpoint = (contactForm.dataset.endpoint || '').trim();
-      if (!endpoint) {
-        setFormStatus("Direct delivery isn't connected yet — please reach out on GitHub.", 'error');
-        return;
-      }
+      const name = contactForm.elements.name.value.trim();
+      const email = contactForm.elements.email.value.trim();
+      const bodyText = contactForm.elements.message.value.trim();
+      const subject = `Message from ${name}`;
+      const body = `Name: ${name}\nEmail: ${email}\n\n${bodyText}`;
+      const mailtoUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-      contactSubmit.disabled = true;
-      setFormStatus('Sending…');
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: new FormData(contactForm),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        contactForm.reset();
-        setFormStatus('Message sent. Thanks for reaching out.', 'success');
-      } catch {
-        setFormStatus('Could not send right now — please try again or reach out on GitHub.', 'error');
-      } finally {
-        contactSubmit.disabled = false;
-      }
+      formStatus.textContent = '';
+      formStatus.dataset.state = 'success';
+      formStatus.append('Opening your email app — ');
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = mailtoUrl;
+      fallbackLink.textContent = 'open draft';
+      formStatus.appendChild(fallbackLink);
+
+      window.location.href = mailtoUrl;
     });
 
     // --- Live Delhi IST clock ---
