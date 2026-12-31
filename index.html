@@ -1547,6 +1547,75 @@
       'loyalty-reward-system': 'Loyalty Reward System',
     };
 
+    const repoStacks = {
+      'privward': ['Python', 'FastAPI', 'Next.js', 'Terraform', 'Docker'],
+      'deepfake-capstone': ['PyTorch', 'ONNX', 'FastAPI', 'React', 'TypeScript'],
+      'intelligent-ids-system': ['Python', 'Scapy', 'scikit-learn', 'Flask'],
+      'loyalty-reward-system': ['Solidity', 'Hardhat', 'ZK-Proofs'],
+    };
+
+    const ignoredLanguages = new Set(['HTML', 'CSS', 'SCSS', 'Sass', 'Less', 'Shell', 'Makefile', 'Batchfile', 'PowerShell']);
+    const languageDisplayMap = {
+      'HCL': 'Terraform',
+      'PLpgSQL': 'PostgreSQL',
+      'Dockerfile': 'Docker',
+    };
+    const topicDisplayMap = {
+      'fastapi': 'FastAPI',
+      'nextjs': 'Next.js',
+      'next-js': 'Next.js',
+      'react': 'React',
+      'pytorch': 'PyTorch',
+      'onnx': 'ONNX',
+      'docker': 'Docker',
+      'terraform': 'Terraform',
+      'kubernetes': 'Kubernetes',
+      'flask': 'Flask',
+      'scapy': 'Scapy',
+      'scikit-learn': 'scikit-learn',
+      'sklearn': 'scikit-learn',
+      'solidity': 'Solidity',
+      'hardhat': 'Hardhat',
+      'postgresql': 'PostgreSQL',
+      'postgres': 'PostgreSQL',
+      'redis': 'Redis',
+      'typescript': 'TypeScript',
+      'golang': 'Go',
+      'go': 'Go',
+      'python': 'Python',
+      'erc20': 'ERC-20',
+      'zk-proofs': 'ZK-Proofs',
+      'opencv': 'OpenCV',
+      'opentelemetry': 'OpenTelemetry',
+      'prometheus': 'Prometheus',
+      'jaeger': 'Jaeger',
+    };
+
+    function getRepoStack(repo) {
+      if (repoStacks[repo.name]) return repoStacks[repo.name];
+      const out = [];
+      const seen = new Set();
+      const push = (label) => {
+        const key = label.toLowerCase();
+        if (!label || seen.has(key) || out.length >= 5) return;
+        seen.add(key);
+        out.push(label);
+      };
+      if (Array.isArray(repo.languages)) {
+        for (const lang of repo.languages) {
+          if (ignoredLanguages.has(lang)) continue;
+          push(languageDisplayMap[lang] || lang);
+        }
+      }
+      if (Array.isArray(repo.topics)) {
+        for (const topic of repo.topics) {
+          const mapped = topicDisplayMap[String(topic).toLowerCase()];
+          if (mapped) push(mapped);
+        }
+      }
+      return out.length > 0 ? out : (Array.isArray(repo.languages) ? repo.languages.slice(0, 5) : []);
+    }
+
     function formatRepoTitle(name) {
       if (repoDisplayNames[name]) return repoDisplayNames[name];
       return name
@@ -1663,10 +1732,11 @@
           article.appendChild(head);
           article.appendChild(desc);
 
-          if (Array.isArray(repo.languages) && repo.languages.length > 0) {
+          const stack = getRepoStack(repo);
+          if (stack.length > 0) {
             const meta = document.createElement('p');
             meta.className = 'work-meta';
-            meta.textContent = repo.languages.join(' · ');
+            meta.textContent = stack.join(' · ');
             article.appendChild(meta);
           }
 

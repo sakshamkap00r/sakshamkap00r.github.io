@@ -34,6 +34,9 @@ jobs:
                       languages(first: 5, orderBy: { field: SIZE, direction: DESC }) {
                         nodes { name }
                       }
+                      repositoryTopics(first: 8) {
+                        nodes { topic { name } }
+                      }
                     }
                   }
                 }
@@ -45,12 +48,14 @@ jobs:
                 .data.user.pinnedItems.nodes[] |
                 (.primaryLanguage.name // null) as $primary |
                 ([.languages.nodes[].name]) as $langs |
+                ([.repositoryTopics.nodes[].topic.name]) as $topics |
                 {
                   name,
                   description: (.description // ""),
                   url,
                   homepageUrl: (.homepageUrl // ""),
-                  languages: (if ($langs | length) > 0 then $langs elif $primary != null then [$primary] else [] end)
+                  languages: (if ($langs | length) > 0 then $langs elif $primary != null then [$primary] else [] end),
+                  topics: $topics
                 }
               ]
             }' > pinned.json.tmp
