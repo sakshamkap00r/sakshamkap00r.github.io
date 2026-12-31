@@ -81,7 +81,7 @@
         --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
         --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
-        --measure: 40rem;
+        --measure: 62rem;
         --space-1: 0.25rem;
         --space-2: 0.5rem;
         --space-3: 0.75rem;
@@ -407,6 +407,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-4);
+        max-inline-size: 68ch;
         text-wrap: pretty;
       }
 
@@ -593,6 +594,27 @@
 
       .work-row:not(:last-child) {
         border-block-end: 1px solid var(--line);
+      }
+
+      @media (min-width: 48rem) {
+        #projects .work-list {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          column-gap: 3rem;
+        }
+
+        #projects .work-row:not(:last-child) {
+          border-block-end: 0;
+        }
+
+        #projects .work-row:nth-child(-n + 2) {
+          border-block-end: 1px solid var(--line);
+        }
+
+        .contrib-months,
+        .contrib-grid {
+          gap: 0.21875rem;
+        }
       }
 
       .work-head {
@@ -1236,8 +1258,8 @@
       const lineCount = 30;
       const stepX = Math.max(12, Math.round(vw / 96));
 
-      // Keep waves slightly softer behind the 40rem center reading column so text stays sharp.
-      const colHalf = Math.min(vw * 0.5, 340);
+      // Keep waves slightly softer behind the 62rem center content column so text stays sharp.
+      const colHalf = Math.min(vw * 0.5, 510);
       const centerX = vw * 0.5;
       const grad = ctx.createLinearGradient(0, 0, vw, 0);
       const leftInner = Math.max(0, (centerX - colHalf) / vw);
