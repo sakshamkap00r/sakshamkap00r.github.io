@@ -1,298 +1,758 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saksham Kapoor | AI, Cloud & Security Engineer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark" />
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {}
   </script>
+  <title>Saksham Kapoor</title>
+  <meta
+    name="description"
+    content="Saksham Kapoor — AI, Cloud & Security Engineer building privacy scanners, deepfake evaluation suites, and network anomaly detectors."
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
   <style>
-    html { scroll-behavior: smooth; }
-    .fade-in {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+    @layer base, layout, components;
+
+    @layer base {
+      :root {
+        /* Raw palette tokens */
+        --bg-light: #fafafa;
+        --bg-dark: #161616;
+        --surface-hover-light: #f1f1ee;
+        --surface-hover-dark: #1f1f1f;
+        --fg-light: #171717;
+        --fg-dark: #ededed;
+        --body-light: #303030;
+        --body-dark: #d1d1d1;
+        --muted-light: #5c5c5c;
+        --muted-dark: #9c9c9c;
+        --line-light: #e2e2df;
+        --line-dark: #2a2a2a;
+        --underline-light: #b5b5b0;
+        --underline-dark: #545454;
+
+        /* Semantic tokens (fallback first, then light-dark()) */
+        --bg: var(--bg-light);
+        --surface-hover: var(--surface-hover-light);
+        --fg: var(--fg-light);
+        --body: var(--body-light);
+        --muted: var(--muted-light);
+        --line: var(--line-light);
+        --underline: var(--underline-light);
+
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+        --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+        --measure: 40rem;
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --space-12: 3rem;
+        --space-16: 4rem;
+
+        color-scheme: light dark;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: var(--bg-dark);
+          --surface-hover: var(--surface-hover-dark);
+          --fg: var(--fg-dark);
+          --body: var(--body-dark);
+          --muted: var(--muted-dark);
+          --line: var(--line-dark);
+          --underline: var(--underline-dark);
+        }
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+        --bg: var(--bg-dark);
+        --surface-hover: var(--surface-hover-dark);
+        --fg: var(--fg-dark);
+        --body: var(--body-dark);
+        --muted: var(--muted-dark);
+        --line: var(--line-dark);
+        --underline: var(--underline-dark);
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+        --bg: var(--bg-light);
+        --surface-hover: var(--surface-hover-light);
+        --fg: var(--fg-light);
+        --body: var(--body-light);
+        --muted: var(--muted-light);
+        --line: var(--line-light);
+        --underline: var(--underline-light);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        :root {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+          --fg: light-dark(var(--fg-light), var(--fg-dark));
+          --body: light-dark(var(--body-light), var(--body-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --line: light-dark(var(--line-light), var(--line-dark));
+          --underline: light-dark(var(--underline-light), var(--underline-dark));
+        }
+      }
+
+      :root {
+        scrollbar-color: var(--muted) var(--bg);
+      }
+
+      @supports not (scrollbar-color: auto) {
+        html::-webkit-scrollbar {
+          width: 0.625rem;
+          height: 0.625rem;
+        }
+        html::-webkit-scrollbar-thumb {
+          background: var(--muted);
+        }
+        html::-webkit-scrollbar-track {
+          background: var(--bg);
+        }
+      }
+
+      @media (prefers-contrast: more) {
+        :root {
+          --muted-light: #3f3f3f;
+          --muted-dark: #c4c4c4;
+          --line-light: #b8b8b3;
+          --line-dark: #545454;
+          --underline-light: #6e6e6a;
+          --underline-dark: #8c8c8c;
+        }
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --fg: CanvasText;
+          --body: CanvasText;
+          --muted: GrayText;
+          --line: CanvasText;
+          --underline: LinkText;
+        }
+      }
+
+      html {
+        box-sizing: border-box;
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        margin: 0;
+        font-size: 0.96875rem;
+        line-height: 1.65;
+        text-align: start;
+        overflow-wrap: break-word;
+      }
+
+      header,
+      main,
+      footer,
+      section,
+      article,
+      div,
+      ul,
+      li {
+        box-sizing: border-box;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      ul {
+        margin-block: 0;
+      }
+
+      ul {
+        padding-inline-start: 0;
+        list-style: none;
+      }
+
+      a {
+        color: var(--fg);
+        text-decoration-line: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: var(--underline);
+        text-underline-offset: 0.2em;
+        transition: text-decoration-color 140ms ease, color 140ms ease;
+
+        &:hover {
+          text-decoration-color: currentColor;
+        }
+      }
+
+      :where(a, button):focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        color: var(--fg);
+      }
+
+      ::selection {
+        background-color: var(--fg);
+        color: var(--bg);
+      }
     }
-    .fade-in.visible {
-      opacity: 1;
-      transform: translateY(0);
+
+    @layer layout {
+      .container {
+        max-inline-size: var(--measure);
+        margin-inline: auto;
+        padding-inline: var(--space-6);
+      }
+
+      .page-header {
+        padding-block-start: clamp(3.5rem, 11vh, 7.5rem);
+        padding-block-end: var(--space-12);
+      }
+
+      .section {
+        margin-block-end: var(--space-16);
+      }
+
+      .directory {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-8);
+      }
+
+      @media (max-width: 38rem) {
+        .directory {
+          grid-template-columns: 1fr;
+          gap: var(--space-6);
+        }
+      }
+
+      .site-footer {
+        border-block-start: 1px solid var(--line);
+        padding-block: var(--space-6) var(--space-12);
+      }
+
+      .footer-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3) var(--space-6);
+      }
+    }
+
+    @layer components {
+      .name {
+        font-family: var(--font-serif);
+        font-size: clamp(1.75rem, 1.45rem + 1.2vw, 2.15rem);
+        font-weight: 500;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: var(--fg);
+        text-wrap: balance;
+      }
+
+      .subtitle {
+        margin-block-start: var(--space-1);
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .serif-accent {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 1.08em;
+        color: var(--fg);
+      }
+
+      .intro {
+        margin-block-start: var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        text-wrap: pretty;
+      }
+
+      .section-heading {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--muted);
+        margin-block-end: var(--space-4);
+        letter-spacing: 0.01em;
+      }
+
+      .dir-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+      }
+
+      .dir-item-link {
+        font-weight: 500;
+        font-size: 0.9375rem;
+      }
+
+      .dir-item-desc {
+        margin-block-start: var(--space-1);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+
+      .stack-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .arrow {
+        color: var(--muted);
+        font-size: 0.82em;
+        text-decoration: none;
+        display: inline-block;
+        margin-inline-start: 0.15em;
+      }
+
+      .work-list {
+        border-block-start: 1px solid var(--line);
+      }
+
+      .work-row {
+        padding-block: var(--space-6);
+      }
+
+      .work-row:not(:last-child) {
+        border-block-end: 1px solid var(--line);
+      }
+
+      .work-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-2) var(--space-4);
+      }
+
+      .work-title {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--fg);
+        text-decoration-color: transparent;
+
+        &:hover {
+          text-decoration-color: currentColor;
+        }
+      }
+
+      .work-links {
+        display: inline-flex;
+        align-items: baseline;
+        gap: var(--space-3);
+        font-size: 0.8125rem;
+        font-family: var(--font-mono);
+      }
+
+      .work-links a {
+        color: var(--muted);
+        text-decoration-color: transparent;
+
+        &:hover {
+          color: var(--fg);
+          text-decoration-color: currentColor;
+        }
+      }
+
+      .work-desc {
+        margin-block-start: var(--space-2);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--body);
+        max-inline-size: 62ch;
+        text-wrap: pretty;
+      }
+
+      .work-meta {
+        margin-block-start: var(--space-2);
+        font-family: var(--font-mono);
+        font-size: 0.78125rem;
+        color: var(--muted);
+      }
+
+      .bg-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-1) var(--space-6);
+        padding-block: var(--space-4);
+      }
+
+      .bg-row:not(:last-child) {
+        border-block-end: 1px solid var(--line);
+      }
+
+      .bg-title {
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--fg);
+      }
+
+      .bg-role {
+        font-family: var(--font-mono);
+        font-size: 0.78125rem;
+        color: var(--muted);
+        text-align: end;
+      }
+
+      .bg-desc {
+        grid-column: 1 / -1;
+        margin-block-start: var(--space-1);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+
+      .connect-copy {
+        font-size: 0.9375rem;
+        line-height: 1.65;
+        color: var(--body);
+        text-wrap: pretty;
+      }
+
+      .footer-meta {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-3);
+        font-size: 0.8125rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sep {
+        color: var(--underline);
+        user-select: none;
+      }
+
+      .theme-toggle {
+        font: inherit;
+        font-size: 0.8125rem;
+        color: var(--muted);
+        background: transparent;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        text-decoration: underline;
+        text-decoration-color: var(--underline);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+          color: var(--fg);
+          text-decoration-color: currentColor;
+        }
+      }
+
+      /* Show only the inactive scheme action label via CSS */
+      .theme-toggle .label-to-light {
+        display: none;
+      }
+
+      .theme-toggle .label-to-dark {
+        display: inline;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .label-to-light {
+          display: inline;
+        }
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .label-to-dark {
+          display: none;
+        }
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .label-to-light {
+        display: inline;
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .label-to-dark {
+        display: none;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 transition-colors duration-300 font-sans antialiased">
-
-  <!-- Navbar -->
-  <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-50/80 dark:bg-[#0b0f19]/80 border-b border-slate-200 dark:border-slate-800/80">
-    <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#" class="font-mono font-semibold text-sm tracking-tight text-indigo-600 dark:text-indigo-400">
-        saksham<span class="text-slate-500">.dev</span>
-      </a>
-      <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
-        <a href="#about" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">About</a>
-        <a href="#skills" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Skills</a>
-        <a href="#projects" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Projects</a>
-        <a href="#education" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Education</a>
-        <a href="#contact" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Contact</a>
-      </nav>
-      <button id="themeToggle" aria-label="Toggle theme" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition text-sm">
-        <span id="themeIcon">☀️</span>
-      </button>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-6">
-
-    <!-- Hero -->
-    <section class="py-24 sm:py-32 fade-in">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 mb-6">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        Open to remote AI &amp; Cloud Security roles
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1 class="name">Saksham Kapoor</h1>
+      <p class="subtitle">AI, Cloud &amp; Security Engineer</p>
+      <div class="intro">
+        <p>
+          I'm an undergraduate engineering student at Vellore Institute of Technology (VIT Vellore), working across applied machine learning, cloud infrastructure, and security. <em class="serif-accent">Measuring where systems fail.</em>
+        </p>
+        <p>
+          I build privacy scanners, deepfake evaluation suites, and behavior-based intrusion detectors, and contribute to open-source container patching in <a href="https://github.com/project-copacetic/copacetic" target="_blank" rel="noopener noreferrer">copacetic</a>. Currently preparing for AWS Certified Cloud Practitioner (CLF-C02).
+        </p>
       </div>
-      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight">
-        Hi, I'm <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-sky-500 to-cyan-400">Saksham Kapoor</span>.
-      </h1>
-      <p class="mt-5 text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-        Full-stack AI &amp; Security engineer building intrusion detection systems, deepfake classifiers, Go-based AI gateways, and cloud-native observability tools.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-4">
-        <a href="#projects" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition">
-          View Projects
-        </a>
-        <a href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 font-semibold text-sm transition">
-          GitHub ↗
-        </a>
-        <a href="#contact" class="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 font-semibold text-sm transition">
-          Get in Touch
-        </a>
+    </header>
+
+    <main>
+      <section class="section" aria-label="Overview">
+        <div class="directory">
+          <div>
+            <h2 class="section-heading">Building</h2>
+            <ul class="dir-list">
+              <li>
+                <a class="dir-item-link" href="https://privward.vercel.app" target="_blank" rel="noopener noreferrer">PrivWard<span class="arrow" aria-hidden="true">↗</span></a>
+                <p class="dir-item-desc">Offline privacy &amp; security scanner with DPDP rule mapping.</p>
+              </li>
+              <li>
+                <a class="dir-item-link" href="https://veritasscan-beryl.vercel.app" target="_blank" rel="noopener noreferrer">VeritasScan<span class="arrow" aria-hidden="true">↗</span></a>
+                <p class="dir-item-desc">Deepfake screening and cross-dataset drift study.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="section-heading">Open Source</h2>
+            <ul class="dir-list">
+              <li>
+                <a class="dir-item-link" href="https://github.com/project-copacetic/copacetic" target="_blank" rel="noopener noreferrer">copacetic<span class="arrow" aria-hidden="true">↗</span></a>
+                <p class="dir-item-desc">Merged PRs for bulk image patching and non-zero exit codes.</p>
+              </li>
+              <li>
+                <a class="dir-item-link" href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer">GitHub<span class="arrow" aria-hidden="true">↗</span></a>
+                <p class="dir-item-desc">Public repositories, evaluations, and coursework.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="section-heading">Stack</h2>
+            <ul class="stack-list">
+              <li>Go, Python, TypeScript, C/C++, Solidity, SQL, Bash</li>
+              <li>Docker, Kubernetes, Terraform, FastAPI, Next.js</li>
+              <li>PyTorch, ONNX, Scapy, scikit-learn, Opengrep</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="section" aria-labelledby="projects-heading">
+        <h2 id="projects-heading" class="section-heading">Selected Work</h2>
+        <div class="work-list">
+          <article class="work-row">
+            <div class="work-head">
+              <h3>
+                <a class="work-title" href="https://github.com/sakshamkap00r/privward" target="_blank" rel="noopener noreferrer">PrivWard</a>
+              </h3>
+              <div class="work-links">
+                <a href="https://privward.vercel.app" target="_blank" rel="noopener noreferrer">demo ↗</a>
+                <a href="https://github.com/sakshamkap00r/privward" target="_blank" rel="noopener noreferrer">code ↗</a>
+              </div>
+            </div>
+            <p class="work-desc">
+              Developer privacy-engineering and security scanner wrapping Opengrep, Checkov, and Gitleaks with versioned DPDP rule mapping, Verhoeff/PAN redaction, opt-in AI remediation, FastAPI API, Next.js dashboard, and Terraform AWS IaC.
+            </p>
+            <p class="work-meta">Python · FastAPI · Next.js · Terraform · Docker</p>
+          </article>
+
+          <article class="work-row">
+            <div class="work-head">
+              <h3>
+                <a class="work-title" href="https://github.com/sakshamkap00r/deepfake-capstone" target="_blank" rel="noopener noreferrer">VeritasScan</a>
+              </h3>
+              <div class="work-links">
+                <a href="https://veritasscan-beryl.vercel.app" target="_blank" rel="noopener noreferrer">demo ↗</a>
+                <a href="https://github.com/sakshamkap00r/deepfake-capstone" target="_blank" rel="noopener noreferrer">code ↗</a>
+              </div>
+            </div>
+            <p class="work-desc">
+              Deepfake screening service built to measure cross-dataset failure: EfficientNet-B0 drops from 0.9896 ROC-AUC on FF++ validation to 0.7539 on untouched Celeb-DF v2. Served via ONNX Runtime on FastAPI with a React upload dashboard.
+            </p>
+            <p class="work-meta">PyTorch · ONNX · FastAPI · React · TypeScript</p>
+          </article>
+
+          <article class="work-row">
+            <div class="work-head">
+              <h3>
+                <a class="work-title" href="https://github.com/sakshamkap00r/intelligent-ids-system" target="_blank" rel="noopener noreferrer">Intelligent IDS System</a>
+              </h3>
+              <div class="work-links">
+                <a href="https://github.com/sakshamkap00r/intelligent-ids-system" target="_blank" rel="noopener noreferrer">code ↗</a>
+              </div>
+            </div>
+            <p class="work-desc">
+              Unsupervised intrusion detection combining live Scapy packet capture, K-Means behavior clustering, and Isolation Forest anomaly scoring, triaged through a Flask SOC dashboard.
+            </p>
+            <p class="work-meta">Python · Scapy · scikit-learn · Flask</p>
+          </article>
+
+          <article class="work-row">
+            <div class="work-head">
+              <h3>
+                <a class="work-title" href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer">UPI &amp; Phishing Scam Detection Bot</a>
+              </h3>
+              <div class="work-links">
+                <a href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer">github ↗</a>
+              </div>
+            </div>
+            <p class="work-desc">
+              India-focused Telegram bot scoring risk levels for suspicious links, SMS messages, and <code>upi://pay</code> strings using FastAPI, PostgreSQL, and scikit-learn on Cloud Run.
+            </p>
+            <p class="work-meta">Python · FastAPI · PostgreSQL · Docker</p>
+          </article>
+
+          <article class="work-row">
+            <div class="work-head">
+              <h3>
+                <a class="work-title" href="https://github.com/sakshamkap00r/loyalty-reward-system" target="_blank" rel="noopener noreferrer">Loyalty Reward System</a>
+              </h3>
+              <div class="work-links">
+                <a href="https://github.com/sakshamkap00r/loyalty-reward-system" target="_blank" rel="noopener noreferrer">code ↗</a>
+              </div>
+            </div>
+            <p class="work-desc">
+              Modular Solidity smart contracts (OpenZeppelin ERC-20 <code>LOYAL</code>, vendor registry, reward engine) tested in Hardhat, alongside a Groth16 and ML-DSA research framework.
+            </p>
+            <p class="work-meta">Solidity · Hardhat · ZK-Proofs</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="education" class="section" aria-labelledby="background-heading">
+        <h2 id="background-heading" class="section-heading">Background</h2>
+        <div class="work-list">
+          <div class="bg-row">
+            <a class="bg-title" href="https://github.com/project-copacetic/copacetic" target="_blank" rel="noopener noreferrer">project-copacetic/copacetic</a>
+            <span class="bg-role">Open Source</span>
+            <p class="bg-desc">
+              Merged pull requests for bulk image patching and non-zero exit codes to improve container vulnerability patching workflows.
+            </p>
+          </div>
+          <div class="bg-row">
+            <span class="bg-title">Vellore Institute of Technology (VIT Vellore)</span>
+            <span class="bg-role">B.Tech</span>
+            <p class="bg-desc">
+              Coursework across Computer Networks, PKI &amp; Trust Management, Blockchain Architecture, Compiler Design, DBMS, and Artificial Intelligence.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="section" aria-labelledby="connect-heading">
+        <h2 id="connect-heading" class="section-heading">Connect</h2>
+        <p class="connect-copy">
+          Open to remote AI and cloud security roles, or collaborating on developer security tooling. Find my code and activity on <a href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer">GitHub</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <div class="footer-meta">
+          <span>© 2026 Saksham Kapoor</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <button type="button" class="theme-toggle" id="themeToggle">
+            <span class="label-to-light">Light theme</span>
+            <span class="label-to-dark">Dark theme</span>
+          </button>
+        </div>
+        <div class="footer-meta">
+          <span>Vellore, IN</span>
+          <span id="istClock" aria-live="off"></span>
+        </div>
       </div>
-    </section>
-
-    <!-- About & Stats -->
-    <section id="about" class="py-16 border-t border-slate-200 dark:border-slate-800/80 fade-in">
-      <h2 class="text-2xl font-bold tracking-tight mb-6">About</h2>
-      <div class="grid md:grid-cols-3 gap-8 items-start">
-        <div class="md:col-span-2 space-y-4 text-slate-600 dark:text-slate-400 leading-relaxed">
-          <p>
-            I'm an undergraduate engineering student at <strong class="text-slate-900 dark:text-slate-100">Vellore Institute of Technology (VIT Vellore)</strong> focusing on the intersection of applied machine learning, cloud infrastructure, and cybersecurity.
-          </p>
-          <p>
-            I enjoy shipping end-to-end systems—from Vision-Temporal Transformer pipelines and behavior-based IDS dashboards to open-source container patching contributions (<span class="font-mono text-indigo-600 dark:text-indigo-400">project-copacetic/copacetic</span>). Currently preparing for the <strong class="text-slate-900 dark:text-slate-100">AWS Certified Cloud Practitioner (CLF-C02)</strong> certification.
-          </p>
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">10+</div>
-            <div class="text-xs text-slate-500 mt-1">Tech Stacks</div>
-          </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <div class="text-2xl font-extrabold text-sky-500">5+</div>
-            <div class="text-xs text-slate-500 mt-1">Core Projects</div>
-          </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <div class="text-2xl font-extrabold text-emerald-500">OSS</div>
-            <div class="text-xs text-slate-500 mt-1">Copacetic PRs</div>
-          </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <div class="text-2xl font-extrabold text-cyan-500">2026</div>
-            <div class="text-xs text-slate-500 mt-1">AWS CLF-C02</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills -->
-    <section id="skills" class="py-16 border-t border-slate-200 dark:border-slate-800/80 fade-in">
-      <h2 class="text-2xl font-bold tracking-tight mb-8">Skills &amp; Stack</h2>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-          <h3 class="font-semibold text-sm text-indigo-600 dark:text-indigo-400 mb-3">Languages</h3>
-          <div class="flex flex-wrap gap-2 text-xs font-mono">
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Go</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Python</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">TypeScript</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">C / C++</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">SQL</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Solidity</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Bash</span>
-          </div>
-        </div>
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-          <h3 class="font-semibold text-sm text-sky-500 mb-3">Cloud &amp; Observability</h3>
-          <div class="flex flex-wrap gap-2 text-xs font-mono">
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Docker</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Kubernetes</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Prometheus</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Jaeger</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">OpenTelemetry</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Cloud Run</span>
-          </div>
-        </div>
-        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-          <h3 class="font-semibold text-sm text-emerald-500 mb-3">AI &amp; Security</h3>
-          <div class="flex flex-wrap gap-2 text-xs font-mono">
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">PyTorch</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">ONNX</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">scikit-learn</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">FastAPI</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">Scapy</span>
-            <span class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800">React</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Projects -->
-    <section id="projects" class="py-16 border-t border-slate-200 dark:border-slate-800/80 fade-in">
-      <h2 class="text-2xl font-bold tracking-tight mb-8">Featured Projects</h2>
-      <div id="projectsGrid" class="grid sm:grid-cols-2 gap-6"></div>
-    </section>
-
-    <!-- Education & Milestones -->
-    <section id="education" class="py-16 border-t border-slate-200 dark:border-slate-800/80 fade-in">
-      <h2 class="text-2xl font-bold tracking-tight mb-8">Education &amp; Open Source</h2>
-      <div class="space-y-6 border-l-2 border-indigo-500/30 pl-6">
-        <div class="relative">
-          <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full bg-indigo-500"></span>
-          <div class="text-xs font-mono text-indigo-600 dark:text-indigo-400">Open Source Contributor</div>
-          <h3 class="text-lg font-bold mt-0.5">project-copacetic/copacetic</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Merged pull requests for Bulk Image Patching and Non-Zero Exit Codes to improve container vulnerability patching workflows.
-          </p>
-        </div>
-        <div class="relative">
-          <span class="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full bg-sky-500"></span>
-          <div class="text-xs font-mono text-sky-500">B.Tech Engineering</div>
-          <h3 class="text-lg font-bold mt-0.5">Vellore Institute of Technology (VIT Vellore)</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Coursework across Computer Networks, PKI &amp; Trust Management, Blockchain Architecture, Compiler Design, DBMS, and Artificial Intelligence.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="py-16 border-t border-slate-200 dark:border-slate-800/80 fade-in">
-      <h2 class="text-2xl font-bold tracking-tight mb-4">Get in Touch</h2>
-      <p class="text-slate-600 dark:text-slate-400 mb-8 max-w-xl">
-        Interested in collaborating on AI security, cloud infrastructure, or remote engineering roles? Drop a message below.
-      </p>
-      <form id="contactForm" class="max-w-xl space-y-4">
-        <input type="text" id="name" placeholder="Your name" required class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-sm" />
-        <input type="email" id="email" placeholder="Your email" required class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-sm" />
-        <textarea id="message" rows="4" placeholder="Your message..." required class="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-indigo-500 text-sm"></textarea>
-        <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition">
-          Send Message
-        </button>
-        <p id="formStatus" class="text-sm text-emerald-500 hidden">Thanks! Your message has been recorded (wire up Formspree or EmailJS to receive emails directly).</p>
-      </form>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-slate-200 dark:border-slate-800/80 py-8 mt-12">
-    <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <span>© 2026 Saksham Kapoor. Built for GitHub Pages.</span>
-      <div class="flex gap-5">
-        <a href="https://github.com/sakshamkap00r" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-500 transition">GitHub</a>
-        <a href="#projects" class="hover:text-indigo-500 transition">Projects</a>
-        <a href="#contact" class="hover:text-indigo-500 transition">Contact</a>
-      </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <script>
-    // Edit your projects here
-    const projectsData = [
-      {
-        title: "DeepFake Video Detection",
-        description: "End-to-end deepfake detection pipeline using Vision-Temporal Transformers, PyTorch, ONNX Runtime, FastAPI, and a React + TypeScript frontend.",
-        tags: ["PyTorch", "ONNX", "FastAPI", "React", "TypeScript"],
-        link: "https://github.com/sakshamkap00r/deepfake-capstone"
-      },
-      {
-        title: "Intelligent IDS System",
-        description: "Behavior-analysis Intrusion Detection System combining Scapy packet capture, Isolation Forest, K-Means clustering, and a Flask SOC dashboard.",
-        tags: ["Python", "Scapy", "scikit-learn", "Flask"],
-        link: "https://github.com/sakshamkap00r/intelligent-ids-system"
-      },
-      {
-        title: "PrivWard",
-        description: "Developer privacy-engineering & security scanner (Opengrep, Checkov, Gitleaks) with DPDP rule mapping, opt-in AI remediation, FastAPI backend, Next.js dashboard, and Terraform AWS IaC.",
-        tags: ["Python", "FastAPI", "Next.js", "Terraform", "Docker"],
-        link: "https://github.com/sakshamkap00r/privward"
-      },
-      {
-        title: "UPI & Phishing Scam Detection Bot",
-        description: "India-focused Telegram bot scoring risk levels for suspicious links, SMS/messages, and upi://pay strings using FastAPI and scikit-learn on Cloud Run.",
-        tags: ["Python", "FastAPI", "PostgreSQL", "Docker"],
-        link: "https://github.com/sakshamkap00r"
-      },
-      {
-        title: "Decentralized Loyalty Reward System",
-        description: "Modular Solidity smart contracts (LoyaltyToken, VendorRegistry, RewardEngine) tested in Hardhat, alongside a Groth16 & ML-DSA research framework.",
-        tags: ["Solidity", "Hardhat", "ZK-Proofs"],
-        link: "https://github.com/sakshamkap00r/loyalty-reward-system"
-      }
-    ];
-
-    const grid = document.getElementById('projectsGrid');
-    projectsData.forEach(p => {
-      const card = document.createElement('a');
-      card.href = p.link;
-      card.target = '_blank';
-      card.rel = 'noopener noreferrer';
-      card.className = 'group block p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 transition';
-      card.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <h3 class="text-lg font-bold group-hover:text-indigo-500 transition">${p.title}</h3>
-          <span class="text-slate-400 group-hover:text-indigo-500 text-sm">↗</span>
-        </div>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${p.description}</p>
-        <div class="mt-4 flex flex-wrap gap-2">
-          ${p.tags.map(t => `<span class="px-2 py-0.5 text-[11px] font-mono rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${t}</span>`).join('')}
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-
-    // Dark / Light mode toggle
-    const html = document.documentElement;
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const toggleBtn = document.getElementById('themeToggle');
-    const icon = document.getElementById('themeIcon');
+
+    function getStoredScheme() {
+      try {
+        const value = localStorage.getItem('color-scheme');
+        return value === 'light' || value === 'dark' ? value : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyMetaScheme(stored) {
+      metaScheme.content = stored ?? 'light dark';
+    }
+
+    function getRenderedScheme() {
+      return getStoredScheme() ?? (systemDarkQuery.matches ? 'dark' : 'light');
+    }
+
     toggleBtn.addEventListener('click', () => {
-      html.classList.toggle('dark');
-      icon.textContent = html.classList.contains('dark') ? '☀️' : '🌙';
+      const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+      const system = systemDarkQuery.matches ? 'dark' : 'light';
+      try {
+        if (target === system) {
+          localStorage.removeItem('color-scheme');
+        } else {
+          localStorage.setItem('color-scheme', target);
+        }
+      } catch {}
+      applyMetaScheme(target === system ? null : target);
     });
 
-    // Scroll reveal
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) entry.target.classList.add('visible');
-      });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-    // Contact form feedback
-    document.getElementById('contactForm').addEventListener('submit', e => {
-      e.preventDefault();
-      document.getElementById('formStatus').classList.remove('hidden');
-      e.target.reset();
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'color-scheme') {
+        applyMetaScheme(getStoredScheme());
+      }
     });
+
+    const clockEl = document.getElementById('istClock');
+    const istFormatter = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+
+    function updateClock() {
+      clockEl.textContent = `· ${istFormatter.format(new Date())} IST`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 30_000);
   </script>
 </body>
 </html>
