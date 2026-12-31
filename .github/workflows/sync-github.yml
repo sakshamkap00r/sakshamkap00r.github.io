@@ -1,0 +1,106 @@
+name: Sync GitHub Pinned Repos & Activity
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET_USER: sakshamkap00r
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch pinned repositories
+        run: |
+          gh api graphql \
+            -f query='{
+              user(login: "sakshamkap00r") {
+                pinnedItems(first: 4, types: REPOSITORY) {
+                  nodes {
+                    ... on Repository {
+                      name
+                      description
+                      url
+                      homepageUrl
+                      primaryLanguage { name }
+                      languages(first: 5, orderBy: { field: SIZE, direction: DESC }) {
+                        nodes { name }
+                      }
+                    }
+                  }
+                }
+              }
+            }' \
+            --jq '{
+              user: "sakshamkap00r",
+              repos: [
+                .data.user.pinnedItems.nodes[] |
+                (.primaryLanguage.name // null) as $primary |
+                ([.languages.nodes[].name]) as $langs |
+                {
+                  name,
+                  description: (.description // ""),
+                  url,
+                  homepageUrl: (.homepageUrl // ""),
+                  languages: (if ($langs | length) > 0 then $langs elif $primary != null then [$primary] else [] end)
+                }
+              ]
+            }' > pinned.json.tmp
+          test -s pinned.json.tmp
+          jq -e '.repos | length > 0' pinned.json.tmp > /dev/null
+          mv pinned.json.tmp pinned.json
+
+      - name: Fetch contribution calendar
+        run: |
+          gh api graphql \
+            -f query='{
+              user(login: "sakshamkap00r") {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks {
+                      contributionDays {
+                        date
+                        contributionCount
+                        contributionLevel
+                      }
+                    }
+                  }
+                }
+              }
+            }' \
+            --jq '{
+              total: .data.user.contributionsCollection.contributionCalendar.totalContributions,
+              days: [
+                .data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[] |
+                {
+                  date,
+                  count: .contributionCount,
+                  level: ({"NONE":0,"FIRST_QUARTILE":1,"SECOND_QUARTILE":2,"THIRD_QUARTILE":3,"FOURTH_QUARTILE":4}[.contributionLevel] // 0)
+                }
+              ]
+            }' > contributions.json.tmp
+          test -s contributions.json.tmp
+          jq -e '.days | length >= 360' contributions.json.tmp > /dev/null
+          mv contributions.json.tmp contributions.json
+
+      - name: Commit updated JSON and rebuild Pages
+        run: |
+          if git diff --quiet -- pinned.json contributions.json; then
+            echo "No changes to sync."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pinned.json contributions.json
+          git commit -m "chore: sync GitHub pinned repos and activity"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

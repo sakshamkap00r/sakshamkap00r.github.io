@@ -1010,7 +1010,7 @@
         <div class="directory">
           <div>
             <h2 class="section-heading">Building</h2>
-            <ul class="dir-list">
+            <ul class="dir-list" id="dirCol1">
               <li>
                 <a class="dir-item-link" href="https://privward.vercel.app" target="_blank" rel="noopener noreferrer">PrivWard<span class="arrow" aria-hidden="true">↗</span></a>
                 <p class="dir-item-desc">Offline privacy &amp; security scanner with DPDP rule mapping.</p>
@@ -1024,7 +1024,7 @@
 
           <div>
             <h2 class="section-heading">Projects</h2>
-            <ul class="dir-list">
+            <ul class="dir-list" id="dirCol2">
               <li>
                 <a class="dir-item-link" href="https://github.com/sakshamkap00r/loyalty-reward-system" target="_blank" rel="noopener noreferrer">Loyalty Rewards<span class="arrow" aria-hidden="true">↗</span></a>
                 <p class="dir-item-desc">Multi-vendor Solidity contracts and ERC-20 rewards.</p>
@@ -1071,7 +1071,7 @@
 
       <section id="projects" class="section" aria-labelledby="projects-heading">
         <h2 id="projects-heading" class="section-heading">Selected Work</h2>
-        <div class="work-list">
+        <div class="work-list" id="pinnedWorkList">
           <article class="work-row">
             <div class="work-head">
               <h3>
@@ -1538,6 +1538,154 @@
 
       window.location.href = mailtoUrl;
     });
+
+    // --- Pinned GitHub repositories (auto-synced to ./pinned.json by GitHub Actions) ---
+    const repoDisplayNames = {
+      'privward': 'PrivWard',
+      'deepfake-capstone': 'VeritasScan',
+      'intelligent-ids-system': 'Intelligent IDS System',
+      'loyalty-reward-system': 'Loyalty Reward System',
+    };
+
+    function formatRepoTitle(name) {
+      if (repoDisplayNames[name]) return repoDisplayNames[name];
+      return name
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    function isSafeHttpUrl(raw) {
+      if (!raw || typeof raw !== 'string') return false;
+      try {
+        const parsed = new URL(raw);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function shortenDescription(text, maxLen = 78) {
+      if (!text) return 'View repository on GitHub.';
+      if (text.length <= maxLen) return text;
+      const cut = text.slice(0, maxLen).replace(/\s+\S*$/, '');
+      return `${cut || text.slice(0, maxLen)}…`;
+    }
+
+    function renderPinnedRepos(repos) {
+      if (!Array.isArray(repos) || repos.length === 0) return;
+      const list = repos.slice(0, 4);
+      const workList = document.getElementById('pinnedWorkList');
+      const dirCol1 = document.getElementById('dirCol1');
+      const dirCol2 = document.getElementById('dirCol2');
+
+      function makeDirItem(repo) {
+        const li = document.createElement('li');
+        const href = isSafeHttpUrl(repo.homepageUrl)
+          ? repo.homepageUrl
+          : isSafeHttpUrl(repo.url)
+            ? repo.url
+            : 'https://github.com/sakshamkap00r';
+
+        const link = document.createElement('a');
+        link.className = 'dir-item-link';
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = formatRepoTitle(repo.name);
+
+        const arrow = document.createElement('span');
+        arrow.className = 'arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+        link.appendChild(arrow);
+
+        const desc = document.createElement('p');
+        desc.className = 'dir-item-desc';
+        desc.textContent = shortenDescription(repo.description);
+
+        li.appendChild(link);
+        li.appendChild(desc);
+        return li;
+      }
+
+      if (dirCol1 && dirCol2) {
+        const col1Frag = document.createDocumentFragment();
+        const col2Frag = document.createDocumentFragment();
+        list.slice(0, 2).forEach((repo) => col1Frag.appendChild(makeDirItem(repo)));
+        list.slice(2, 4).forEach((repo) => col2Frag.appendChild(makeDirItem(repo)));
+        dirCol1.replaceChildren(col1Frag);
+        dirCol2.replaceChildren(col2Frag);
+      }
+
+      if (workList) {
+        const frag = document.createDocumentFragment();
+        for (const repo of list) {
+          const article = document.createElement('article');
+          article.className = 'work-row';
+
+          const head = document.createElement('div');
+          head.className = 'work-head';
+
+          const h3 = document.createElement('h3');
+          const codeHref = isSafeHttpUrl(repo.url) ? repo.url : 'https://github.com/sakshamkap00r';
+          const titleLink = document.createElement('a');
+          titleLink.className = 'work-title';
+          titleLink.href = codeHref;
+          titleLink.target = '_blank';
+          titleLink.rel = 'noopener noreferrer';
+          titleLink.textContent = formatRepoTitle(repo.name);
+          h3.appendChild(titleLink);
+
+          const links = document.createElement('div');
+          links.className = 'work-links';
+          if (isSafeHttpUrl(repo.homepageUrl)) {
+            const demoLink = document.createElement('a');
+            demoLink.href = repo.homepageUrl;
+            demoLink.target = '_blank';
+            demoLink.rel = 'noopener noreferrer';
+            demoLink.textContent = 'demo ↗';
+            links.appendChild(demoLink);
+          }
+          const codeLink = document.createElement('a');
+          codeLink.href = codeHref;
+          codeLink.target = '_blank';
+          codeLink.rel = 'noopener noreferrer';
+          codeLink.textContent = 'code ↗';
+          links.appendChild(codeLink);
+
+          head.appendChild(h3);
+          head.appendChild(links);
+
+          const desc = document.createElement('p');
+          desc.className = 'work-desc';
+          desc.textContent = repo.description || 'Repository on GitHub.';
+
+          article.appendChild(head);
+          article.appendChild(desc);
+
+          if (Array.isArray(repo.languages) && repo.languages.length > 0) {
+            const meta = document.createElement('p');
+            meta.className = 'work-meta';
+            meta.textContent = repo.languages.join(' · ');
+            article.appendChild(meta);
+          }
+
+          frag.appendChild(article);
+        }
+        workList.replaceChildren(frag);
+      }
+    }
+
+    async function loadPinnedRepos() {
+      try {
+        const res = await fetch('./pinned.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        renderPinnedRepos(data.repos);
+      } catch {}
+    }
+
+    loadPinnedRepos();
 
     // --- Live Delhi IST clock ---
     const clockEl = document.getElementById('istClock');
