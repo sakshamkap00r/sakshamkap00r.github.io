@@ -969,33 +969,33 @@
       ctx.clearRect(0, 0, vw, vh);
 
       const isDark = getRenderedScheme() === 'dark';
-      const baseRgb = isDark ? '210, 210, 210' : '30, 30, 30';
-      const lineCount = 26;
+      const baseRgb = isDark ? '228, 228, 228' : '28, 28, 28';
+      const lineCount = 30;
       const stepX = Math.max(12, Math.round(vw / 96));
 
-      // Keep waves quieter behind the 40rem center reading column so text stays sharp.
+      // Keep waves slightly softer behind the 40rem center reading column so text stays sharp.
       const colHalf = Math.min(vw * 0.5, 340);
       const centerX = vw * 0.5;
       const grad = ctx.createLinearGradient(0, 0, vw, 0);
       const leftInner = Math.max(0, (centerX - colHalf) / vw);
       const rightInner = Math.min(1, (centerX + colHalf) / vw);
-      const edgeAlpha = isDark ? 0.22 : 0.13;
-      const midAlpha = isDark ? 0.065 : 0.038;
+      const edgeAlpha = isDark ? 0.38 : 0.24;
+      const midAlpha = isDark ? 0.13 : 0.08;
 
       grad.addColorStop(0, `rgba(${baseRgb}, ${edgeAlpha})`);
-      grad.addColorStop(Math.max(0, leftInner - 0.06), `rgba(${baseRgb}, ${edgeAlpha * 0.9})`);
+      grad.addColorStop(Math.max(0, leftInner - 0.06), `rgba(${baseRgb}, ${edgeAlpha * 0.92})`);
       grad.addColorStop(Math.min(1, leftInner + 0.06), `rgba(${baseRgb}, ${midAlpha})`);
       grad.addColorStop(Math.max(0, rightInner - 0.06), `rgba(${baseRgb}, ${midAlpha})`);
-      grad.addColorStop(Math.min(1, rightInner + 0.06), `rgba(${baseRgb}, ${edgeAlpha * 0.9})`);
+      grad.addColorStop(Math.min(1, rightInner + 0.06), `rgba(${baseRgb}, ${edgeAlpha * 0.92})`);
       grad.addColorStop(1, `rgba(${baseRgb}, ${edgeAlpha})`);
 
       ctx.strokeStyle = grad;
-      ctx.lineWidth = isDark ? 0.9 : 0.85;
+      ctx.lineWidth = isDark ? 1.1 : 1.0;
 
       for (let i = 0; i < lineCount; i++) {
         const v = i / (lineCount - 1);
         const yOrigin = vh * (0.04 + v * 0.92);
-        ctx.globalAlpha = 0.45 + 0.55 * Math.sin(v * Math.PI);
+        ctx.globalAlpha = 0.55 + 0.45 * Math.sin(v * Math.PI);
         ctx.beginPath();
 
         for (let x = -stepX; x <= vw + stepX; x += stepX) {
